@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kinetra Lab | Recepcionista IA 24/7 para Clínicas (WhatsApp + Citas)</title>
+  <meta name="description" content="Instalamos un recepcionista IA 24/7 por WhatsApp y Web para clínicas estéticas, dentales y de fisioterapia. Cualifica pacientes, agenda citas en tu calendario y cumple RGPD.">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg: #111110;
+      --surface: #1A1917;
+      --surface-2: #23211E;
+      --paper: #F5F3EE;
+      --ink: #F5F3EE;
+      --muted: #B4AEA4;
+      --vermilion: #E84825;
+      --vermilion-dark: #C63A1B;
+      --lime: #C8F135;
+      --border: rgba(245, 243, 238, 0.14);
+      --target-size: 24px;
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 5rem;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      overflow-wrap: break-word;
+      background:
+        radial-gradient(circle at 86% 6%, rgba(200, 241, 53, 0.09) 0%, transparent 34%),
+        radial-gradient(circle at 10% 24%, rgba(232, 72, 37, 0.1) 0%, transparent 32%),
+        var(--bg);
+    }
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+    .skip-link:focus-visible {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 200;
+      background: var(--lime);
+      color: #111110;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    :where(a:any-link, button, input, select):focus-visible {
+      outline: 3px solid var(--lime);
+      outline-offset: 3px;
+    }
+    :where(button, input, select, nav a) {
+      min-block-size: max(40px, var(--target-size));
+    }
+
+    .wrap {
+      max-inline-size: 1160px;
+      margin-inline: auto;
+      padding-inline: max(20px, env(safe-area-inset-left, 0px));
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(17, 17, 16, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-block: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--lime);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: block;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+    nav a:hover { color: var(--ink); }
+    .nav-cta {
+      padding: 0 18px;
+      border-radius: 8px;
+      background: var(--lime);
+      color: #111110 !important;
+      font-weight: 700;
+    }
+
+    .personal-banner {
+      display: none;
+      background: rgba(200, 241, 53, 0.12);
+      border-bottom: 1px solid rgba(200, 241, 53, 0.35);
+      padding: 10px 20px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--lime);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .personal-banner.visible { display: block; }
+
+    /* Hero split */
+    .hero {
+      container: hero-grid / inline-size;
+      padding-block: 56px 48px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+    @container hero-grid (inline-size > 54rem) {
+      .hero-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 48px;
+      }
+    }
+    .kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kicker-dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--vermilion);
+    }
+    h1 {
+      font-size: clamp(2.15rem, 1.35rem + 3.2vw, 3.65rem);
+      line-height: 1.04;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0 0 18px;
+      text-wrap: balance;
+    }
+    h1 em {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--vermilion);
+    }
+    .hero-lead {
+      font-size: 1.06rem;
+      line-height: 1.58;
+      color: var(--muted);
+      margin: 0 0 26px;
+      max-inline-size: 56ch;
+      text-wrap: pretty;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 24px;
+      min-block-size: 50px;
+      border-radius: 10px;
+      background: var(--vermilion);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.96rem;
+      border: 0;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+    }
+    .btn-primary:hover { background: var(--vermilion-dark); transform: translateY(-1px); }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 22px;
+      min-block-size: 50px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+      background: transparent;
+    }
+    .btn-outline:hover { border-color: var(--ink); }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .metric-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--lime);
+      padding: 14px 16px;
+      border-radius: 10px;
+    }
+    .metric-box strong {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.35rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .metric-box span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Interactive WhatsApp Clinic Simulator */
+    .phone-sim {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+    }
+    .sim-header {
+      background: #0F5C4D;
+      color: #FFFFFF;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .sim-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .sim-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #B4F5E2;
+    }
+    .sim-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(17, 17, 16, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .chat-log {
+      padding: 16px;
+      min-block-size: 300px;
+      max-block-size: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #131615;
+    }
+    .msg {
+      max-inline-size: 88%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      text-wrap: pretty;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #0F5C4D;
+      color: #FFFFFF;
+    }
+    .msg-meta {
+      display: block;
+      margin-top: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--lime);
+    }
+    .quick-prompts {
+      padding: 10px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-block-size: 36px;
+    }
+    .chip-btn:hover { border-color: var(--lime); color: var(--lime); }
+    .chat-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .chat-form input {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+      min-inline-size: 0;
+    }
+    .chat-form button {
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--lime);
+      color: #111110;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Sections */
+    section {
+      padding-block: 56px;
+      border-top: 1px solid var(--border);
+    }
+    .section-head {
+      max-inline-size: 680px;
+      margin-bottom: 32px;
+    }
+    h2 {
+      font-size: clamp(1.65rem, 1.2rem + 2vw, 2.55rem);
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0 0 12px;
+      text-wrap: balance;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.55;
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    /* ROI Calculator */
+    .roi-wrap {
+      container: roi / inline-size;
+    }
+    .roi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    @container roi (inline-size > 48rem) {
+      .roi-grid { grid-template-columns: 1.1fr 0.9fr; }
+    }
+    .roi-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+    }
+    .slider-row {
+      margin-bottom: 22px;
+    }
+    .slider-row:last-child { margin-bottom: 0; }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .slider-top label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--lime);
+    }
+    input[type="range"] {
+      inline-size: 100%;
+      accent-color: var(--vermilion);
+      cursor: pointer;
+    }
+    .roi-result {
+      background: var(--paper);
+      color: #111110;
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .roi-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--vermilion);
+    }
+    .roi-big {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(2.1rem, 1.4rem + 3vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1;
+      margin: 8px 0;
+    }
+    .roi-note {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #46433E;
+      margin: 0;
+      text-wrap: pretty;
+    }
+    .roi-breakdown {
+      border-top: 1px solid rgba(17, 17, 16, 0.16);
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 0.86rem;
+    }
+    .roi-breakdown strong {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+    }
+
+    /* Stack Open Source Asymmetric Bento */
+    .bento {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 780px) {
+      .bento { grid-template-columns: 1.35fr 1fr; }
+    }
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .bento-card.accent-card {
+      border-color: rgba(200, 241, 53, 0.35);
+      background: linear-gradient(180deg, rgba(200, 241, 53, 0.06) 0%, var(--surface) 100%);
+    }
+    .bento-card h3 {
+      font-size: 1.2rem;
+      margin: 8px 0 10px;
+      text-wrap: balance;
+    }
+    .bento-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      margin: 0;
+      text-wrap: pretty;
+    }
+    .tag-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--lime);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Pricing Dual Tier */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 780px) {
+      .pricing-grid { grid-template-columns: 1fr 1.12fr; }
+    }
+    .plan-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .plan-card.featured {
+      border-color: var(--vermilion);
+      background: linear-gradient(180deg, rgba(232, 72, 37, 0.08) 0%, var(--surface) 45%);
+    }
+    .plan-price {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 10px 0 6px;
+    }
+    .plan-subprice {
+      font-size: 0.9rem;
+      color: var(--lime);
+      font-weight: 600;
+    }
+    .plan-list {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .plan-list li {
+      font-size: 0.9rem;
+      color: var(--ink);
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 8px;
+      text-wrap: pretty;
+    }
+    .plan-list .ok { color: var(--lime); font-weight: 700; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-block: 32px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer a { color: var(--ink); text-underline-offset: 3px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Ir al contenido principal</a>
+
+  <div id="personal-banner" class="personal-banner" role="status"></div>
+
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="#inicio">
+        <svg width="34" height="34" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <rect x="34" y="24" width="34" height="152" rx="4" fill="#F5F3EE"/>
+          <path d="M78 98L142 24H176L110 100L78 98Z" fill="#C8F135"/>
+          <path d="M78 102L112 100L178 176H140L78 102Z" fill="#E84825"/>
+          <rect x="148" y="88" width="24" height="24" rx="4" fill="#F5F3EE"/>
+        </svg>
+        <span>Kinetra Lab <span class="brand-mono">AI Systems · Clínicas</span></span>
+      </a>
+      <nav aria-label="Principal">
+        <a href="#demo">Demo en vivo</a>
+        <a href="#roi">Calculadora ROI</a>
+        <a href="#arquitectura">Tecnología & RGPD</a>
+        <a href="#planes" class="nav-cta">Planes y Piloto</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="demo" class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Recepcionista IA 24/7 · Estética, Dental y Fisio</div>
+          <h1 id="main-heading" tabindex="-1">Deja de perder pacientes por responder <em>tarde</em> en WhatsApp.</h1>
+          <p class="hero-lead">Instalamos un agente de Inteligencia Artificial conectado a tu WhatsApp oficial y calendario que responde en 5 segundos, resuelve dudas de tratamientos, agenda valoraciones y deriva urgencias a tu equipo humano.</p>
+
+          <div class="cta-row">
+            <a class="btn-primary" href="#planes">Reservar plaza Piloto (190 €) →</a>
+            <a class="btn-outline" href="#roi">Calcular citas recuperadas</a>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-box">
+              <strong>&lt; 5 seg</strong>
+              <span>Tiempo medio de respuesta 24/7, festivos incluidos</span>
+            </div>
+            <div class="metric-box">
+              <strong>100% RGPD</strong>
+              <span>Gateway en Rust que filtra DNI/PII antes del modelo IA</span>
+            </div>
+            <div class="metric-box">
+              <strong>48–72 h</strong>
+              <span>Despliegue con tus tarifas y Google Calendar / Cal.com</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="phone-sim" aria-label="Simulador interactivo de recepcionista IA">
+          <div class="sim-header">
+            <div>
+              <div class="sim-title" id="sim-clinic-name">Clínica Demo · Recepción IA</div>
+              <div class="sim-status">● En línea · Responde al instante</div>
+            </div>
+            <span class="sim-badge">DEMO EN VIVO</span>
+          </div>
+
+          <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-relevant="additions">
+            <div class="msg bot">
+              Hola 👋 Soy el asistente de <strong id="chat-clinic-inline">tu clínica</strong>. Puedo informarte sobre tratamientos, orientarte sobre primera valoración o reservarte cita ahora mismo. ¿En qué te ayudo?
+              <span class="msg-meta">Guardrail activo: sin diagnósticos médicos · Derivación humana en 1 clic</span>
+            </div>
+          </div>
+
+          <div class="quick-prompts" aria-label="Consultas rápidas de prueba">
+            <button type="button" class="chip-btn" data-prompt="¿Cuánto cuesta una valoración estética?">💰 Precios / Valoración</button>
+            <button type="button" class="chip-btn" data-prompt="Quiero pedir cita esta semana por la tarde">📅 Agendar cita</button>
+            <button type="button" class="chip-btn" data-prompt="Tengo un dolor fuerte hoy, necesito hablar con alguien">🚨 Urgencia médica</button>
+          </div>
+
+          <form id="chat-form" class="chat-form">
+            <label for="chat-input" class="visually-hidden">Escribe un mensaje de prueba como paciente</label>
+            <input id="chat-input" type="text" placeholder="Prueba como paciente (ej. horarios, cita, precios...)" autocomplete="off" required>
+            <button type="submit">Enviar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="roi" class="roi-wrap">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Retorno Medible desde el Mes 1</div>
+          <h2>Calcula cuánto dinero pierde tu clínica cada mes en WhatsApp</h2>
+          <p class="section-sub">Con recuperar solo 1 o 2 pacientes al mes fuera de horario, el sistema se paga solo con creces.</p>
+        </div>
+
+        <div class="roi-grid">
+          <div class="roi-panel">
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="missed-leads">Consultas perdidas o respondidas tarde por semana</label>
+                <span id="val-leads" class="slider-val">6 / sem</span>
+              </div>
+              <input id="missed-leads" type="range" min="1" max="30" value="6">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="ticket-avg">Valor medio de un tratamiento / paciente (€)</label>
+                <span id="val-ticket" class="slider-val">280 €</span>
+              </div>
+              <input id="ticket-avg" type="range" min="60" max="1500" step="20" value="280">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="conv-rate">Tasa de cierre si se responde en &lt; 1 minuto (%)</label>
+                <span id="val-conv" class="slider-val">30%</span>
+              </div>
+              <input id="conv-rate" type="range" min="10" max="60" step="5" value="30">
+            </div>
+          </div>
+
+          <div class="roi-result" aria-live="polite">
+            <div>
+              <div class="roi-kicker">Ingresos mensuales recuperables estimados</div>
+              <div id="roi-monthly" class="roi-big">+2.016 €/mes</div>
+              <p class="roi-note">Frente a una cuota de <strong>150 €/mes</strong> (Piloto) o <strong>250 €/mes</strong> (Plan Pro). Cero permanencia.</p>
+            </div>
+            <div class="roi-breakdown">
+              <div>
+                <span>Pacientes extra / mes</span>
+                <strong id="roi-patients">7 pacientes</strong>
+              </div>
+              <div>
+                <span>Retorno sobre inversión</span>
+                <strong id="roi-multiple">8.1x ROI</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitectura">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Ingeniería Open-Source · Cero Cajas Negras</div>
+          <h2>Arquitectura auditable con privacidad médica real</h2>
+          <p class="section-sub">Construido sobre herramientas open-source líderes en GitHub para que tu clínica nunca dependa de licencias abusivas ni exponga datos sensibles.</p>
+        </div>
+
+        <div class="bento">
+          <article class="bento-card accent-card">
+            <span class="tag-mono">Seguridad · Rust (Axum + Tokio)</span>
+            <h3>Gateway RGPD de privacidad antes del modelo IA</h3>
+            <p>Cada mensaje de WhatsApp Cloud API pasa por nuestro microservicio en Rust (~15 MB RAM) que verifica la firma criptográfica oficial de Meta y enmascara DNI, tarjetas y datos personales antes de procesarlos con IA.</p>
+          </article>
+          <article class="bento-card">
+            <span class="tag-mono">Supervisión · Chatwoot Open-Source</span>
+            <h3>Control humano en 1 clic</h3>
+            <p>Tu equipo ve todas las conversaciones en tiempo real. Si una paciente pregunta un caso clínico complejo o pide hablar con recepción, la IA pausa y pasa el relevo al instante.</p>
+          </article>
+          <article class="bento-card">
+            <span class="tag-mono">Orquestación · n8n + Cal.com / Google Calendar</span>
+            <h3>Agenda sincronizada y anti-absentismo</h3>
+            <p>Consulta huecos libres reales, confirma la cita en el calendario de la clínica y envía recordatorios automáticos 24h antes para reducir huecos vacíos.</p>
+          </article>
+          <article class="bento-card">
+            <span class="tag-mono">Transparencia · Google Sheets Live</span>
+            <h3>Panel de citas y ROI en tiempo real</h3>
+            <p>Cada consulta atendida y cada cita reservada queda registrada en tu hoja de control mensual para que veas exactamente cuántos euros te genera el agente.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="planes">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Precios Transparentes · Sin Permanencia</div>
+          <h2>Empieza con riesgo mínimo y escala cuando veas resultados</h2>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="plan-card">
+            <div>
+              <span class="tag-mono">Plazas limitadas (2 clínicas / mes)</span>
+              <h3>Plan Piloto Lanzamiento</h3>
+              <div class="plan-price">190 € <span style="font-size:1rem;color:var(--muted);font-weight:500;">setup</span></div>
+              <div class="plan-subprice">+ 150 € / mes · Garantía 14 días</div>
+              <ul class="plan-list">
+                <li><span class="ok" aria-hidden="true">✓</span><span>Agente IA 24/7 entrenado con tus tratamientos y precios</span></li>
+                <li><span class="ok" aria-hidden="true">✓</span><span>Conexión a WhatsApp o Widget Web + Google Calendar</span></li>
+                <li><span class="ok" aria-hidden="true">✓</span><span>Guardrail médico y derivación a tu equipo</span></li>
+                <li><span class="ok" aria-hidden="true">✓</span><span>Condición: caso de estudio y testimonio si estás satisfecho</span></li>
+              </ul>
+            </div>
+            <a class="btn-outline" href="https://www.instagram.com/kinetralab.es/" target="_blank" rel="noopener noreferrer">Solicitar plaza Piloto por DM →</a>
+          </article>
+
+          <article class="plan-card featured">
+            <div>
+              <span class="tag-mono" style="color:var(--vermilion);">Recomendado · Producción Completa</span>
+              <h3>Plan Clínica Pro</h3>
+              <div class="plan-price">650 € <span style="font-size:1rem;color:var(--muted);font-weight:500;">setup</span></div>
+              <div class="plan-subprice">+ 250 € / mes · Soporte prioritario</div>
+              <ul class="plan-list">
+                <li><span class="ok" aria-hidden="true">✓</span><span>WhatsApp Cloud API oficial de Meta + Widget Web 24/7</span></li>
+                <li><span class="ok" aria-hidden="true">✓</span><span>Gateway RGPD en Rust + Bandeja humana en Chatwoot</span></li>
+                <li><span class="ok" aria-hidden="true">✓</span><span>Agenda automática en Google Calendar / Cal.com</span></li>
+                <li><span class="ok" aria-hidden="true">✓</span><span>Recordatorios 24h anti-absentismo + solicitud de reseña Google</span></li>
+                <li><span class="ok" aria-hidden="true">✓</span><span>Panel mensual de leads, citas y ROI + ajustes continuos</span></li>
+              </ul>
+            </div>
+            <a class="btn-primary" href="https://www.instagram.com/kinetralab.es/" target="_blank" rel="noopener noreferrer">Agendar demo para mi clínica →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© 2026 Kinetra Lab · Ingeniería de Sistemas IA & CRO para Clínicas</span>
+      <span>
+        <a href="https://www.instagram.com/kinetralab.es/" target="_blank" rel="noopener noreferrer">Instagram @kinetralab.es</a> ·
+        <a href="https://www.youtube.com/channel/UCIhYdG_Gfi6syjuuYNO5KqQ" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    // 1. Dynamic prospect personalization via ?clinica=Nombre
+    const params = new URLSearchParams(window.location.search);
+    const clinicParam = params.get('clinica');
+    const clinicName = clinicParam ? clinicParam.trim().slice(0, 60) : 'tu clínica';
+    if (clinicParam) {
+      const banner = document.getElementById('personal-banner');
+      banner.textContent = `DEMO PERSONALIZADA PREPARADA PARA: ${clinicName.toUpperCase()}`;
+      banner.classList.add('visible');
+      document.getElementById('sim-clinic-name').textContent = `${clinicName} · Recepción IA`;
+      document.getElementById('chat-clinic-inline').textContent = clinicName;
+      document.title = `Demo IA 24/7 para ${clinicName} | Kinetra Lab`;
+    }
+
+    // 2. Interactive Clinic AI Simulator
+    const chatLog = document.getElementById('chat-log');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    function appendMessage(text, role, meta) {
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      if (meta) {
+        const span = document.createElement('span');
+        span.className = 'msg-meta';
+        span.textContent = meta;
+        div.appendChild(span);
+      }
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function simulateReply(userText) {
+      const t = userText.toLowerCase();
+      if (t.includes('dolor') || t.includes('urgencia') || t.includes('sangr') || t.includes('hablar con alguien')) {
+        return {
+          text: `Entiendo que es urgente. Como asistente no realizo valoraciones médicas de urgencia: acabo de notificar al equipo de recepción de ${clinicName} con prioridad alta para que te llamen de inmediato. Si es una emergencia grave, acude a urgencias o llama al 112.`,
+          meta: '⚡ Guardrail médico activado → Derivado a Chatwoot (Humano)'
+        };
+      }
+      if (t.includes('precio') || t.includes('cuesta') || t.includes('tarifa') || t.includes('valoración') || t.includes('valoracion')) {
+        return {
+          text: `En ${clinicName} la primera valoración personalizada permite darte un presupuesto exacto según tu caso (sin sorpresas). Tenemos huecos disponibles mañana a las 11:30 y a las 17:00. ¿Cuál te viene mejor para reservarte?`,
+          meta: '✓ Cualificación completada · Oferta de 2 huecos reales de Calendar'
+        };
+      }
+      if (t.includes('cita') || t.includes('hueco') || t.includes('tarde') || t.includes('mañana') || t.includes('reservar') || t.includes('17') || t.includes('11')) {
+        return {
+          text: `¡Perfecto! Tengo libre este jueves a las 17:30 o el viernes a las 18:15 en ${clinicName}. Indícame tu nombre y qué horario prefieres y te envío la confirmación automática con recordatorio 24h antes.`,
+          meta: '📅 Sincronizado con Google Calendar / Cal.com · Lead guardado en CRM'
+        };
+      }
+      return {
+        text: `Gracias por escribir a ${clinicName}. Puedo resolverte dudas sobre tratamientos, horarios o reservarte una valoración en menos de 1 minuto. ¿Qué tratamiento te interesa y prefieres horario de mañana o de tarde?`,
+        meta: '✓ Respuesta < 2s · Datos protegidos por Kinetra Rust RGPD Gateway'
+      };
+    }
+
+    function handleUserSend(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      appendMessage(clean, 'user');
+      setTimeout(() => {
+        const reply = simulateReply(clean);
+        appendMessage(reply.text, 'bot', reply.meta);
+      }, 320);
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleUserSend(chatInput.value);
+      chatInput.value = '';
+      chatInput.focus();
+    });
+
+    document.querySelectorAll('.chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => handleUserSend(btn.dataset.prompt || btn.textContent));
+    });
+
+    // 3. ROI Calculator
+    const missedEl = document.getElementById('missed-leads');
+    const ticketEl = document.getElementById('ticket-avg');
+    const convEl = document.getElementById('conv-rate');
+
+    function updateRoi() {
+      const missedPerWeek = Number(missedEl.value);
+      const ticket = Number(ticketEl.value);
+      const conv = Number(convEl.value) / 100;
+      const patientsMonth = Math.max(1, Math.round(missedPerWeek * 4 * conv));
+      const revenueMonth = patientsMonth * ticket;
+      const roiMultiple = (revenueMonth / 250).toFixed(1);
+
+      document.getElementById('val-leads').textContent = `${missedPerWeek} / sem`;
+      document.getElementById('val-ticket').textContent = `${ticket} €`;
+      document.getElementById('val-conv').textContent = `${Math.round(conv * 100)}%`;
+      document.getElementById('roi-monthly').textContent = `+${revenueMonth.toLocaleString('es-ES')} €/mes`;
+      document.getElementById('roi-patients').textContent = `${patientsMonth} pacientes`;
+      document.getElementById('roi-multiple').textContent = `${roiMultiple}x ROI`;
+    }
+
+    [missedEl, ticketEl, convEl].forEach((el) => el.addEventListener('input', updateRoi));
+    updateRoi();
+  </script>
+</body>
+</html>
